@@ -45,7 +45,7 @@ module msu_bridge #(
 	input  wire        dt_valid,
 
 	// path buffer, port B (byte lanes: lane0 = bits [31:24])
-	output reg   [6:0] pb_addr,
+	output reg   [9:0] pb_addr,          // 4 KB path buffer: path at 0x000, index entry block at 0x180, music index 0-255 at 0x800
 	output reg   [3:0] pb_we,
 	output reg   [7:0] pb_din,
 	input  wire [31:0] pb_q,
@@ -57,6 +57,8 @@ module msu_bridge #(
 	output wire        track_mounting,
 	output wire        track_missing,
 	output wire        hd_missing,       // the heads file (.msh) does not exist
+	output wire        idx_hit,          // music track 1-255 is in the pack (index read at init): busy can end at once
+	output wire        idx_miss,         // music track 0-255 is not in the pack: report 'missing' at once
 	output wire [31:0] audio_size,
 	output wire [31:0] data_size,
 	output wire        init_hold,
@@ -117,6 +119,18 @@ synch_3 s_mnt  (.i(mounting_r), .o(track_mounting), .clk(clk_sys), .rise(), .fal
 synch_3 s_mis  (.i(missing_r),  .o(track_missing),  .clk(clk_sys), .rise(), .fall());
 synch_3 s_hdm  (.i(hd_miss_r),  .o(hd_missing),     .clk(clk_sys), .rise(), .fall());
 synch_3 s_hold (.i(hold_r),     .o(init_hold),      .clk(clk_sys), .rise(), .fall());
+
+// Music index cache: at init the index entries 0-255 of the pack are read once (2 KB into the path buffer at 0x800)
+// and one 'track exists' bit is kept per track. A select of such a track is then known to exist at once, so the
+// MSU-1 busy flag can drop in microseconds (as on bsnes) while the track opens in the background. MSU-1 patches that
+// wait for busy inside their NMI handler (Area 88 / U.N. Squadron) froze when the wait outlasted one frame.
+reg [255:0] idx_present = 256'd0;   // static once idx_ok is set (rewritten only after idx_ok was cleared)
+reg         idx_ok = 0, idx_tried = 0;
+reg   [7:0] idx_n = 0;
+wire        idx_ok_sys;
+synch_3 s_idx  (.i(idx_ok),     .o(idx_ok_sys),     .clk(clk_sys), .rise(), .fall());
+assign idx_hit  = idx_ok_sys && (track_num[15:8] == 8'd0) &&  idx_present[track_num[7:0]];
+assign idx_miss = idx_ok_sys && (track_num[15:8] == 8'd0) && !idx_present[track_num[7:0]];
 synch_3 s_adn  (.i(a_done_r),   .o(a_done_tgl),     .clk(clk_sys), .rise(), .fall());
 synch_3 s_ddn  (.i(d_done_r),   .o(d_done_tgl),     .clk(clk_sys), .rise(), .fall());
 
@@ -246,7 +260,11 @@ localparam [5:0]
 	ST_K_Q0     = 6'd57,
 	ST_K_QO     = 6'd58,
 	ST_K_QR     = 6'd59,
-	ST_VF_FIN   = 6'd56;
+	ST_VF_FIN   = 6'd56,
+	ST_X_RD     = 6'd60,
+	ST_X_CHK    = 6'd61,
+	ST_X_W      = 6'd62,
+	ST_X_E      = 6'd63;
 
 initial begin
 	tc_req = 0; tc_code = 0; tc_p0 = 0; tc_p1 = 0; tc_p2 = 0; tc_p3 = 0;
@@ -344,6 +362,7 @@ reg  [3:0] parts_ok = 4'b0001;   // which pack parts are open
 reg  [1:0] pk_part = 0, vpart = 0;
 wire [31:0] w1d = pk_le ? pk_w1 : bsw(pk_w1);
 wire [31:0] w0d = pk_le ? pk_w0 : bsw(pk_w0);
+wire [31:0] sz_le = pk_le ? pb_q : bsw(pb_q);   // index size word straight from the path buffer
 reg [31:0] pk_base = 0;            // offset of the current track inside the pack
 reg [31:0] pk_w0 = 0, pk_w1 = 0;
 reg  [5:0] pk_tn = 0;
@@ -382,6 +401,8 @@ always @(posedge clk) begin
 		hold_r     <= 0;
 		enable_r   <= 0;
 		pack_ok    <= 0;
+		idx_ok     <= 0;
+		idx_tried  <= 0;
 		voice_ok   <= 0;
 		vmode      <= 0;
 		vmount_r   <= 0;
@@ -400,6 +421,8 @@ always @(posedge clk) begin
 		// reset just released: start initialisation and hold the SNES in reset
 		hold_r    <= 1;
 		init_done <= 0;
+		idx_ok    <= 0;
+		idx_tried <= 0;
 		state     <= ST_IDLE;
 	end
 	else if (hold_r && init_to == 31'd1113750000) begin   // about 15 s: a big folder makes every file open slow
@@ -914,9 +937,51 @@ always @(posedge clk) begin
 
 			ST_I_END:
 				begin
-					init_done <= 1;
-					hold_r    <= 0;
-					state     <= ST_IDLE;
+					if (pack_ok && !idx_tried) begin
+						idx_tried <= 1;
+						state     <= ST_X_RD;
+					end
+					else begin
+						init_done <= 1;
+						hold_r    <= 0;
+						state     <= ST_IDLE;
+					end
+				end
+
+			// ---- pack: read index entries 0-255 (2 KB) and keep one 'exists' bit per music track ----
+			ST_X_RD:
+				begin
+					tc_code <= 16'h0180;
+					tc_p0   <= {16'b0, SLOT_PCM};
+					tc_p1   <= 32'd0;
+					tc_p2   <= PB_BASE + 32'h800;
+					tc_p3   <= 32'd2048;
+					ret_cmd <= ST_X_CHK;
+					state   <= ST_CMD_GO;
+				end
+			ST_X_CHK:
+				begin
+					if (res != 16'd0) state <= ST_I_END;     // no cache: every select waits for its mount as before
+					else begin
+						idx_n   <= 8'd0;
+						pb_addr <= 10'h201;                    // size word of entry 0
+						state   <= ST_X_W;
+					end
+				end
+			ST_X_W: state <= ST_X_E;
+			ST_X_E:
+				begin
+					// entry 0 holds the pack magic; a size of 0 or a pack part that is not open means "missing"
+					idx_present[idx_n] <= (idx_n != 8'd0) && (sz_le[29:0] != 30'd0) && parts_ok[sz_le[31:30]];
+					if (idx_n == 8'd255) begin
+						idx_ok <= 1;
+						state  <= ST_I_END;
+					end
+					else begin
+						idx_n   <= idx_n + 8'd1;
+						pb_addr <= 10'h201 + {1'b0, idx_n + 8'd1, 1'b0};
+						state   <= ST_X_W;
+					end
 				end
 
 			// ---- write the suffix for the current mode at dpos ----

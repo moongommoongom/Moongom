@@ -771,22 +771,22 @@ module core_top (
   // MSU-1
   ///////////////////////////////////////////////
 
-  // Path buffer: 512 bytes at bridge address 0x5xxxxxxx. Pocket writes the ROM
+  // Path buffer: 4 KB at bridge address 0x5xxxxxxx (the music index cache reads 2 KB to 0x800). Pocket writes the ROM
   // path here (cmd 0190) and reads the derived file path from here (cmd 0192).
   // Port A = bridge (clk_74a), port B = msu_bridge. Byte lane k <-> bits [31-8k -: 8].
   wire        pb_a_wr   = bridge_wr && (bridge_addr[31:28] == 4'h5);
   // APF samples read data late: latch the address at the read strobe (as data_unloader does)
-  reg  [6:0] pb_rd_addr = 7'd0;
+  reg  [9:0] pb_rd_addr = 10'd0;
   reg        pb_prev_rd = 1'b0;
   always @(posedge clk_74a) begin
     pb_prev_rd <= bridge_rd;
-    if (bridge_rd && !pb_prev_rd && bridge_addr[31:28] == 4'h5) pb_rd_addr <= bridge_addr[8:2];
+    if (bridge_rd && !pb_prev_rd && bridge_addr[31:28] == 4'h5) pb_rd_addr <= bridge_addr[11:2];
   end
-  wire  [6:0] pb_a_addr = pb_a_wr ? bridge_addr[8:2] : pb_rd_addr;
+  wire  [9:0] pb_a_addr = pb_a_wr ? bridge_addr[11:2] : pb_rd_addr;
   wire [31:0] pb_a_q;
   reg  [31:0] pb_rd_q1, pb_rd_q2;
 
-  wire  [6:0] pb_b_addr;
+  wire  [9:0] pb_b_addr;
   wire  [3:0] pb_b_we;
   wire  [7:0] pb_b_din;
   wire [31:0] pb_b_q;
@@ -801,7 +801,7 @@ module core_top (
     for (gi = 0; gi < 4; gi = gi + 1) begin : g_pathbuf
       bram_block_dp #(
           .DATA(8),
-          .ADDR(7)
+          .ADDR(10)
       ) lane (
           .a_clk (clk_74a),
           .a_wr  (pb_a_wr),
@@ -898,6 +898,8 @@ module core_top (
   wire        msu_track_mounting;
   wire        msu_track_missing;
   wire        msu_hd_missing;
+  wire        msu_idx_hit;      // selected music track is in the pack index (busy may end at once)
+  wire        msu_idx_miss;     // selected music track is not in the pack index (missing at once)
   wire [31:0] msu_audio_size;
   wire [31:0] msu_data_size;
   reg msu_preload_en = 1;   // preload the head of every MSU-1 track at boot
@@ -970,6 +972,8 @@ module core_top (
       .track_mounting(msu_track_mounting),
       .track_missing(msu_track_missing),
       .hd_missing(msu_hd_missing),
+      .idx_hit(msu_idx_hit),
+      .idx_miss(msu_idx_miss),
       .audio_size(msu_audio_size),
       .data_size(msu_data_size),
       .init_hold(msu_init_hold),
@@ -1363,6 +1367,8 @@ module core_top (
       .msu_diag(msu_diag),
       .msu_track_mounting(msu_track_mounting),
       .msu_track_missing(msu_track_missing),
+      .msu_idx_hit(msu_idx_hit),
+      .msu_idx_miss(msu_idx_miss),
       .msu_audio_size(msu_audio_size),
       .msu_data_size(msu_data_size),
       .msu_track_num(msu_track_num),

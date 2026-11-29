@@ -166,6 +166,8 @@ module MAIN_SNES (
     input  wire  [3:0] msu_diag,
     input  wire        msu_track_mounting,
     input  wire        msu_track_missing,
+    input  wire        msu_idx_hit,          // selected music track is in the pack index: busy may end at once
+    input  wire        msu_idx_miss,         // selected music track is not in the pack index: missing at once
     input  wire [31:0] msu_audio_size,
     input  wire [31:0] msu_data_size,
     output wire [15:0] msu_track_num,
@@ -577,7 +579,8 @@ module MAIN_SNES (
       .MSU_V_VOLUME(msu_v_volume),
       .MSU_AUDIO_STOP(msu_audio_stop),
       .MSU_AUDIO_READY(msu_audio_ready),
-      .MSU_HEAD_HIT(msu_head_hit),
+      .MSU_HEAD_HIT(msu_head_hit | msu_idx_hit),
+      .MSU_IDX_MISS(msu_idx_miss),
       .MSU_AUDIO_PLAYING(msu_audio_playing),
       .MSU_AUDIO_SECTOR(msu_audio_sector),
       .MSU_RESUME_SECTOR(msu_resume_sector),
