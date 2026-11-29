@@ -1,6 +1,8 @@
-# SNES MSU-1 + 세이브스테이트 0.8.6 (`Moongom.SNES_MSU_SS`) — 0.8 개선판
+# SNES MSU-1 + 세이브스테이트 0.8.7 (`Moongom.SNES_MSU_SS`) — 0.8 개선판
 
 **0.8.5**는 0.8의 개선판이며 0.8을 대체합니다(코어 폴더는 같은 `Moongom.SNES_MSU_SS`). MSU-1 음질이 깨끗한 R1 계열([`src/`](src/))에 MiSTer SNES 세이브스테이트를 옮겨 넣었습니다. 비트스트림은 [Releases](https://github.com/moongommoongom/Moongom/releases)에만 있습니다. 기술 메모: [`docs/0.8.5.md`](docs/0.8.5.md)(영문).
+
+**0.8.7**: MSU-1 곡 선택에 바로 응답합니다(코어가 시작할 때 `.msp` 팩 목차의 트랙 0~255를 읽어 둠). bsnes와 같은 방식입니다. NMI 안에서 MSU-1 준비 신호를 기다리는 패치도 이제 동작합니다(Area 88 / U.N. Squadron: 이전에는 음악만 나오고 검은 화면에서 멈춤). 비트스트림 8개를 모두 다시 빌드했습니다.
 
 **0.8.6**은 0.8.5의 버그 수정판입니다. `snes_main.rev`(일반 게임, S-DD1, BS-X)에서 게임 내 세이브(`.sav`)가 다시 유지됩니다. 0.8.5에서는 코어를 껐다 다시 켜면 세이브가 사라졌습니다. 바뀐 파일은 `snes_main.rev` 하나입니다.
 

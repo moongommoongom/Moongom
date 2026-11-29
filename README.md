@@ -4,9 +4,11 @@ Sega Genesis / Mega Drive core with **MD+ CD audio** (cue + wav, no conversion t
 
 ---
 
-# SNES MSU-1 + Save States 0.8.6 (`Moongom.SNES_MSU_SS`) — improved 0.8
+# SNES MSU-1 + Save States 0.8.7 (`Moongom.SNES_MSU_SS`) — improved 0.8
 
 **Version 0.8.5** is the improved 0.8 and replaces it (same core folder `Moongom.SNES_MSU_SS`). It is built on the R1 line in [`src/`](src/) (clean MSU-1 audio) with the MiSTer SNES save states ported in. Bitstreams are in [Releases](https://github.com/moongommoongom/Moongom/releases) only. Technical notes: [`docs/0.8.5.md`](docs/0.8.5.md).
+
+**0.8.7**: MSU-1 track selects are answered at once (the core reads the `.msp` pack index for tracks 0-255 when it starts), as on bsnes. MSU-1 patches that wait for the busy flag inside their NMI handler work now (Area 88 / U.N. Squadron: black screen with music before). All 8 bitstreams rebuilt.
 
 **0.8.6** is a bug fix for 0.8.5: in-game saves (`.sav`) on `snes_main.rev` (plain carts, S-DD1, BS-X) are kept again. 0.8.5 lost them after the core was closed and started again. Only `snes_main.rev` changed.
 
