@@ -61,7 +61,11 @@ reg  [5:0] v_wait;
 reg [29:0] v_wd;
 reg        v_mounting_old;
 wire       v_busy_eff        = (v_wait != 0) | v_track_request | v_mounting | v_not_ready;
-wire       status_audio_busy = v_ctx ? v_busy_eff : ((track_request | await_audio) & ~hit_latch);
+// Music: busy only while the track is being opened (as MiSTer / sd2snes). A play command that follows is kept,
+// and msu_audio starts the sound once ~80 ms are buffered. Holding busy until the prebuffer was full (await_audio,
+// up to 1 s) broke MSU-1 patches that wait for busy inside their NMI handler (Area 88 / U.N. Squadron: the next
+// NMI nested, re-sent the track and the game froze on a black screen).
+wire       status_audio_busy = v_ctx ? v_busy_eff : (track_request & ~hit_latch);
 wire       track_missing_eff = v_ctx ? v_missing : (status_track_missing & ~hit_latch);
 
 // Read 'registers'
