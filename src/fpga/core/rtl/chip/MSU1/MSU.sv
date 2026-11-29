@@ -26,7 +26,8 @@ module MSU
 	output reg        status_audio_playing,
 	input             audio_stop,
 	input             AUDIO_READY,   // first PCM data of the mounted track is buffered
-	input             HEAD_HIT,      // head of the selected track is already buffered (from the SRAM cache)
+	input             HEAD_HIT,      // the selected music track exists (pack index cache): busy ends at once
+	input             IDX_MISS,      // the selected music track is not in the pack (index cache): missing at once
 	output reg        audio_resume,
 	// voice channel (tracks >= 1000 are played on a second stream, mixed over the music)
 	input             v_en,
@@ -54,6 +55,7 @@ module MSU
 reg        await_audio;
 reg [25:0] await_to;
 reg        hit_latch;
+reg        miss_latch;
 reg  [5:0] hit_wait;
 reg        v_ctx;            // the last track select was a voice clip: status/play writes belong to the voice stream
 reg        v_win;            // the current voice clip was selected through the $2010 window: a music stop does not end it
@@ -61,8 +63,12 @@ reg  [5:0] v_wait;
 reg [29:0] v_wd;
 reg        v_mounting_old;
 wire       v_busy_eff        = (v_wait != 0) | v_track_request | v_mounting | v_not_ready;
-wire       status_audio_busy = v_ctx ? v_busy_eff : ((track_request | await_audio) & ~hit_latch);
-wire       track_missing_eff = v_ctx ? v_missing : (status_track_missing & ~hit_latch);
+// Music: busy only while the track is being opened (as MiSTer / sd2snes). A play command that follows is kept,
+// and msu_audio starts the sound once ~80 ms are buffered. Holding busy until the prebuffer was full (await_audio,
+// up to 1 s) broke MSU-1 patches that wait for busy inside their NMI handler (Area 88 / U.N. Squadron: the next
+// NMI nested, re-sent the track and the game froze on a black screen).
+wire       status_audio_busy = v_ctx ? v_busy_eff : (track_request & ~hit_latch & ~miss_latch);
+wire       track_missing_eff = v_ctx ? v_missing : ((status_track_missing | miss_latch) & ~hit_latch);
 
 // Read 'registers'
 // MSU_STATUS - $2000
@@ -130,6 +136,7 @@ always @(posedge CLK) begin
 		await_audio <= 0;
 		await_to <= 0;
 		hit_latch <= 0;
+		miss_latch <= 0;
 		hit_wait <= 0;
 		v_ctx <= 0;
 		v_win <= 0;
@@ -161,6 +168,7 @@ always @(posedge CLK) begin
 		// Cached track head: audio is ready at once, the file opens in the background
 		if (hit_wait != 0) hit_wait <= hit_wait - 1'd1;
 		else if (HEAD_HIT && track_request) hit_latch <= 1'b1;
+		else if (IDX_MISS && track_request) miss_latch <= 1'b1;
 
 		// Prefetch wait
 		if (await_audio) begin
@@ -215,6 +223,7 @@ always @(posedge CLK) begin
 					await_audio          <= 1'b1;
 					await_to             <= 0;
 					hit_latch            <= 0;
+					miss_latch           <= 0;
 					hit_wait             <= 6'd32;
 					status_audio_playing <= 0;
 					status_audio_repeat  <= 0;
@@ -257,6 +266,7 @@ always @(posedge CLK) begin
 					await_audio <= 1'b1;
 					await_to <= 0;
 					hit_latch <= 0;
+					miss_latch <= 0;
 					hit_wait <= 6'd32;
 					status_audio_playing <= 0;
 					status_audio_repeat <= 0;
