@@ -1,3 +1,9 @@
+# PC-FX 0.8 (`PCFXPort.PCFX`) — new
+
+Unofficial Analogue Pocket port of **Kitrinx's MiSTer PC-FX core** ([PC-FX_MiSTer](https://github.com/MiSTer-devel/PC-FX_MiSTer)), shared with the original author's permission. Source and documentation: [`pcfx/`](pcfx/) ([English](pcfx/README.md), [한국어](pcfx/README.ko.md), [changes](pcfx/CHANGES.md)). 0.8 syncs the latest MiSTer-devel timing fixes (VDC writes, I/O write buffer, DRAM refresh, CPU cache), fixes the dots in blank text rows (Dragon Knight 4), and loads the .cue by itself — pick only the .bin. The upstream CD drive timing changes are not in yet (FPGA space). GPLv2. Bitstreams are in [Releases](https://github.com/moongommoongom/Moongom/releases) only. BIOS (`pcfx.rom`) and games are not included.
+
+---
+
 # Genesis MD+ 0.8.1 (`Moongom.GenesisMDplus`) — new
 
 Sega Genesis / Mega Drive core with **MD+ CD audio** (cue + wav, no conversion tool) and **save states (Memories)**, based on the Analogizer Genesis core. Source and documentation: [`genesis_mdplus/`](genesis_mdplus/) ([English](genesis_mdplus/README.md), [한국어](genesis_mdplus/README.ko.md), [changes](genesis_mdplus/CHANGELOG.md), [technical notes](genesis_mdplus/docs/TECHNICAL.md)). 0.8.1 fixes wrong colours / empty-looking pixels that appeared on some power-ons. Bitstreams are in [Releases](https://github.com/moongommoongom/Moongom/releases) only.

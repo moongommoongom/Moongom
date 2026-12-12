@@ -1,0 +1,22 @@
+PC-FX for Analogue Pocket - unofficial port of the MiSTer PC-FX core by Kitrinx (Jamie Blanks),
+https://github.com/MiSTer-devel/PC-FX_MiSTer . GPLv2; the source of this port is published with it.
+
+v0.8: synced to MiSTer-devel 2026-12-09 (VDC write timing, I/O write buffer, DRAM refresh,
+CPU cache dump/restore timing, KING / Rainbow fixes). Fixes the red dots in empty text rows
+(Dragon Knight 4 game over, continue menu, event subtitles). The CD drive changes of that
+update (read-ahead buffer, seek model) are not in yet (FPGA space).
+
+Files (all in /Assets/pcfx/common/ on the SD card):
+  pcfx.rom    - PC-FX BIOS, 1 MB
+  <game>.bin  - the disc image (single-bin dump)
+  <game>.cue  - its cue sheet, unchanged, with the SAME name as the .bin (e.g. Game.bin + Game.cue)
+When the core starts, pick only the .bin. The core opens the .cue beside it by itself.
+Cue sheets with PREGAP lines (Der Langrisser FX, Zeroigar) work as they are.
+Only single-.bin dumps are supported (multi-bin cue: merge first, e.g. with binmerge).
+
+Backup RAM (the PC-FX internal 32 KB save memory) is kept in /Saves/pcfx/common/pcfx.sav,
+shared by all games like on the real console. The Pocket writes it when you quit the core
+(Quit in the menu), sleep or power off. On first use the BIOS/game asks to initialize it -
+choose the first option (初期化する).
+
+Core Settings: Overscan crop (4 lines per edge by default, 8 / 12 / 16 or off).

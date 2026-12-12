@@ -1,3 +1,9 @@
+# PC-FX 0.8 (`PCFXPort.PCFX`) — 신규
+
+**Kitrinx의 MiSTer PC-FX 코어**([PC-FX_MiSTer](https://github.com/MiSTer-devel/PC-FX_MiSTer))를 Analogue Pocket으로 옮긴 비공식 포팅이며, 원작자의 허락을 받고 공개합니다. 소스와 문서: [`pcfx/`](pcfx/) ([한국어](pcfx/README.ko.md), [English](pcfx/README.md), [변경 내역](pcfx/CHANGES.md)). 0.8은 최신 MiSTer-devel 타이밍 수정(화면 칩 쓰기, I/O 쓰기 버퍼, DRAM 리프레시, CPU 캐시)을 반영해 빈 글자 줄에 점이 찍히던 문제(드래곤 나이트 4)를 고쳤고, .bin만 고르면 .cue를 코어가 직접 엽니다. 같은 업데이트의 CD 드라이브 타이밍 개선은 FPGA 공간 때문에 아직 빠져 있습니다. GPLv2. 비트스트림은 [Releases](https://github.com/moongommoongom/Moongom/releases)에만 있습니다. BIOS(`pcfx.rom`)와 게임은 포함되어 있지 않습니다.
+
+---
+
 # SNES MSU-1 + 세이브스테이트 0.8.7 (`Moongom.SNES_MSU_SS`) — 0.8 개선판
 
 **0.8.5**는 0.8의 개선판이며 0.8을 대체합니다(코어 폴더는 같은 `Moongom.SNES_MSU_SS`). MSU-1 음질이 깨끗한 R1 계열([`src/`](src/))에 MiSTer SNES 세이브스테이트를 옮겨 넣었습니다. 비트스트림은 [Releases](https://github.com/moongommoongom/Moongom/releases)에만 있습니다. 기술 메모: [`docs/0.8.5.md`](docs/0.8.5.md)(영문).

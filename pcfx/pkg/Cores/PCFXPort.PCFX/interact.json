@@ -1,0 +1,41 @@
+{
+    "interact": {
+        "magic": "APF_VER_1",
+        "variables": [
+            {
+                "name": "Overscan crop",
+                "id": 10,
+                "type": "list",
+                "enabled": true,
+                "persist": true,
+                "address": "0x60000024",
+                "writeonly": true,
+                "defaultval": 0,
+                "mask": "0xFFFFFFF8",
+                "options": [
+                    {
+                        "value": 0,
+                        "name": "4 lines (MiSTer)"
+                    },
+                    {
+                        "value": 1,
+                        "name": "8 lines"
+                    },
+                    {
+                        "value": 3,
+                        "name": "12 lines"
+                    },
+                    {
+                        "value": 4,
+                        "name": "16 lines"
+                    },
+                    {
+                        "value": 2,
+                        "name": "Off"
+                    }
+                ]
+            }
+        ],
+        "messages": []
+    }
+}

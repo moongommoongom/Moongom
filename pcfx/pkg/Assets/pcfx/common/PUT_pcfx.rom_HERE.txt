@@ -1,0 +1,1 @@
+Put pcfx.rom (PC-FX BIOS, 1 MB) here.
