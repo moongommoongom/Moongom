@@ -124,6 +124,9 @@ for SA-1 and S-DD1 games. Some games may freeze with turbo enabled; leave it Off
 
 ## License and source
 This work is a modification of GPLv3 software and is distributed under the **GNU GPL v3** (see `LICENSE`).
+**Exception:** the PC-FX core in [`pcfx/`](pcfx/) is a modification of GPLv2 software (PC-FX_MiSTer by Kitrinx) and is
+distributed under the **GNU GPL v2** (see [`pcfx/LICENSE`](pcfx/LICENSE)); the GPLv3 above does not apply to it.
+Other folders with their own license notice (e.g. [`genesis_mdplus/`](genesis_mdplus/)) follow that notice.
 The complete corresponding source is this repository:
 - `src/` — modified Quartus project (HDL, chip32 loader `src/support/loader.asm`)
 - `patches/msu1-vs-openfpga-snes-0.4.4.patch` — all changes against upstream openfpga-snes 0.4.4

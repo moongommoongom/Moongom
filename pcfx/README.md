@@ -164,6 +164,9 @@ How the PC-FX memories are placed on the Pocket:
 
 ## License
 
+Copyright (C) Jamie Blanks (Kitrinx) and the PC-FX_MiSTer contributors (the PC-FX core).
+Pocket port changes copyright (C) 2026 moongommoongom.
+
 GNU General Public License version 2, the same as the original core (see `LICENSE`).
 This folder is the complete source of the 0.8 release, including the build scripts. Files changed
 from PC-FX_MiSTer carry a "MODIFIED" note at the top; new files a "New file for the port" note.
