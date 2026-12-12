@@ -151,6 +151,9 @@ PC-FX 메모리를 Pocket에 배치한 방식:
 
 ## 라이선스
 
+Copyright (C) Jamie Blanks (Kitrinx) and the PC-FX_MiSTer contributors (PC-FX 코어).
+Pocket 포팅 수정분 Copyright (C) 2026 moongommoongom.
+
 원본과 같은 GNU GPL 버전 2입니다(`LICENSE`). 이 폴더가 0.8 릴리즈의 전체 소스이며 빌드 스크립트도
 포함합니다. 원본에서 바꾼 파일은 맨 위에 "MODIFIED", 새 파일은 "New file for the port" 표기가 있고,
 변경 내용 전체는 [CHANGES.md](CHANGES.md)에 있습니다(영문).

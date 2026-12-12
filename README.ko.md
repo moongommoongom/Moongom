@@ -81,6 +81,7 @@ Off / On(마스터 클럭 6, FastROM 속도). 예전의 Max 단계는 없앴습�
 - 파일이 수천 개인 폴더에서 MSU-1이 시작되지 않는 경우가 있었습니다(원인 불명). 게임을 별도 폴더에 두면 해결된 적이 있습니다.
 
 ## 라이선스와 소스
-이 작업은 GPLv3 소프트웨어의 수정판이며 **GNU GPL v3**로 배포됩니다(`LICENSE` 참고). 소스 전체는 이 저장소에 있고
+이 작업은 GPLv3 소프트웨어의 수정판이며 **GNU GPL v3**로 배포됩니다(`LICENSE` 참고).
+**예외:** [`pcfx/`](pcfx/)의 PC-FX 코어는 GPLv2 소프트웨어(Kitrinx의 PC-FX_MiSTer)의 수정판이므로 **GNU GPL v2**로 배포되며([`pcfx/LICENSE`](pcfx/LICENSE)), 위의 GPLv3는 적용되지 않습니다. 자체 라이선스 안내가 있는 다른 폴더(예: [`genesis_mdplus/`](genesis_mdplus/))는 그 안내를 따릅니다. 소스 전체는 이 저장소에 있고
 `patches/`에 업스트림 대비 패치, `tools/`에 변환 도구(`rbf_to_rev.py`, `MSUPackMaker.exe`와 소스), `docs/`에 문서와 개발 일지가 있습니다. 빌드: Quartus Prime 25.1 Lite, `quartus_sh -t generate.tcl <variant>`(`ntsc`/`pal` = CX4·DSP-n, `ntsc_sa1gsu`/`pal_sa1gsu` = SA-1·GSU·S-DD1, `ntsc_spc` = SPC7110·BSX),
 이어서 `python3 tools/rbf_to_rev.py ap_core.rbf out.rev`. 출처 표기는 `CREDITS.md`를 보세요.
