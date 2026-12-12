@@ -30,3 +30,12 @@ openfpga-litex, MIT License).
 
 Licenses of each upstream part are listed in [`genesis_mdplus/README.md`](genesis_mdplus/README.md#license);
 every file keeps its original notice. The MD+ and save state additions are GPLv3.
+
+## PC-FX (`pcfx/`)
+
+- **Kitrinx (Jamie Blanks)** — MiSTer PC-FX core (https://github.com/MiSTer-devel/PC-FX_MiSTer), GPLv2.
+  All of the PC-FX emulation is Kitrinx's work; the port is shared with Kitrinx's permission.
+- **MiSTer project** (Sorgelig and contributors) — the framework the original core was written for.
+- **Analogue** — openFPGA core template and APF files (`pcfx/src/fpga/apf/`), which keep their notice.
+
+`pcfx/` is GPLv2 (its own `pcfx/LICENSE`); changes from upstream are listed in [`pcfx/CHANGES.md`](pcfx/CHANGES.md).

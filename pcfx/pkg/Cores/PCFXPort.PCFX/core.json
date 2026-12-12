@@ -1,0 +1,36 @@
+{
+    "core": {
+        "magic": "APF_VER_1",
+        "metadata": {
+            "platform_ids": [
+                "pcfx"
+            ],
+            "shortname": "PCFX",
+            "description": "PC-FX - port of the MiSTer PC-FX core (Kitrinx / MiSTer-devel, unofficial) 0.8: pick the .bin only, synced to MiSTer-devel 2026-12-09",
+            "author": "PCFXPort",
+            "url": "https://github.com/MiSTer-devel/PC-FX_MiSTer",
+            "version": "0.8",
+            "date_release": "2026-12-13"
+        },
+        "framework": {
+            "target_product": "Analogue Pocket",
+            "version_required": "1.1",
+            "sleep_supported": false,
+            "dock": {
+                "supported": true,
+                "analog_output": false
+            },
+            "hardware": {
+                "link_port": false,
+                "cartridge_adapter": -1
+            }
+        },
+        "cores": [
+            {
+                "name": "default",
+                "id": 0,
+                "filename": "bitstream.rbf_r"
+            }
+        ]
+    }
+}
